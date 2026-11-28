@@ -29,7 +29,7 @@
 ```
 Discord/Telegram Signal ──> 188 Regex Parsers ──> Risk Engine ──> 7 Brokers (simultaneous)
          │                         │                    │               │
-         │                    No match?             4-tier PT       Schwab, Webull
+         │                    No match?             8-tier PT       Schwab, Webull
          │                         │               Dynamic SL      Alpaca, IBKR
          └── AI Fallback ──────────┘               Trailing        Tastytrade
              (Claude/GPT/Gemini)                   EMA-gated       Robinhood (Agentic MCP)
@@ -48,7 +48,7 @@ Most trading bots parse one format from one channel into one broker. **BotifyTra
 | Signal providers all use different formats | 188 regex parsers + AI fallback that learns new formats |
 | Manual copy-paste loses seconds on entries | Sub-second execution across all 7 brokers at once |
 | One broker goes down, you miss the trade | Multi-broker redundancy &mdash; if Webull is down, Schwab still fills |
-| No risk management on signal trades | 4-tier profit targets, dynamic SL, trailing stops, EMA gating, per-channel rules |
+| No risk management on signal trades | 8-tier profit targets, dynamic SL, trailing stops, EMA gating, per-channel rules |
 | Can't track P&L across brokers | Unified dashboard with real-time streaming from all brokers |
 | Different risk per signal provider | Per-channel AND per-author risk overrides |
 
@@ -167,11 +167,15 @@ Signal Detected
   │
   ├─ Entry ── market/limit, price increment rounding, slippage check
   │
-  ├─ Profit Targets (4 tiers) ── independent qty per tier, trim percentages
-  │    ├─ PT1: 10% → sell 25%
-  │    ├─ PT2: 20% → sell 25%
-  │    ├─ PT3: 30% → sell 25%
-  │    └─ PT4: 50% → sell remaining (or leave runner)
+  ├─ Profit Targets (8 tiers) ── independent qty per tier, trim percentages
+  │    ├─ PT1: 10% → sell 15%
+  │    ├─ PT2: 20% → sell 15%
+  │    ├─ PT3: 30% → sell 15%
+  │    ├─ PT4: 50% → sell 15%
+  │    ├─ PT5: 75% → sell 10%
+  │    ├─ PT6: 100% → sell 10%
+  │    ├─ PT7: 150% → sell 10%
+  │    └─ PT8: 200% → sell remaining (or leave runner)
   │
   ├─ Stop Loss ── static, dynamic (ratchets up with peak P&L), or EMA-gated
   │    ├─ Dynamic SL: escalates from -10% → -5% → -3% as profit grows
@@ -310,7 +314,7 @@ Connect to the BotifyTrades relay server for signal streaming without a Discord 
 ┌─────────────────────────────────────────────────────────────┐
 │                     RISK ENGINE                              │
 │  ChannelRiskSettings → Per-Author Overrides                 │
-│  Position Sizing → 4-Tier Profit Targets                    │
+│  Position Sizing → 8-Tier Profit Targets                    │
 │  Dynamic SL → Trailing → EMA Gating → Giveback Guard        │
 │  Broker Brackets (SL/PT on exchange) → Conditional Orders   │
 └──────────────────────────┬──────────────────────────────────┘
